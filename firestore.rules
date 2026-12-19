@@ -1,0 +1,339 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'mohinkhan59127@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isSafeUrl(val) {
+      return val is string && val.size() <= 500 && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*') ||
+        val.matches('^/[^/].*')
+      );
+    }
+
+    function isSafeMailto(val) {
+      return val is string && val.size() <= 200 && (
+        val == '' ||
+        val.matches('^mailto:[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$')
+      );
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOrder(val) {
+      return (val is int || val is float) && val >= 0 && val <= 1000;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidThemeConfig(data) {
+      return data.keys().hasAll([
+          'bgColor', 'surfaceColor', 'accentColor', 'textColor', 'mutedTextColor',
+          'borderRadius', 'brandName', 'brandIcon',
+          'showFloatingWhatsApp', 'showScrollProgress', 'showAmbientGlow',
+          'showHero', 'showServices', 'showProcess', 'showProducts',
+          'showAbout', 'showBlog', 'showContact', 'showFooter', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bgColor', 'surfaceColor', 'accentColor', 'textColor', 'mutedTextColor',
+          'borderRadius', 'brandName', 'brandIcon',
+          'showFloatingWhatsApp', 'showScrollProgress', 'showAmbientGlow',
+          'showHero', 'showServices', 'showProcess', 'showProducts',
+          'showAbout', 'showBlog', 'showContact', 'showFooter', 'updatedAt'
+        ]) &&
+        isHexColor(data.bgColor) &&
+        isHexColor(data.surfaceColor) &&
+        isHexColor(data.accentColor) &&
+        isHexColor(data.textColor) &&
+        isHexColor(data.mutedTextColor) &&
+        data.borderRadius in ['sharp', 'sleek', 'soft', 'rounded'] &&
+        isStr(data.brandName, 1, 40) &&
+        data.brandIcon in ['monogram', 'cloud', 'zap', 'code', 'smartphone', 'globe', 'layers', 'cpu', 'rocket', 'shield', 'gem'] &&
+        data.showFloatingWhatsApp is bool &&
+        data.showScrollProgress is bool &&
+        data.showAmbientGlow is bool &&
+        data.showHero is bool &&
+        data.showServices is bool &&
+        data.showProcess is bool &&
+        data.showProducts is bool &&
+        data.showAbout is bool &&
+        data.showBlog is bool &&
+        data.showContact is bool &&
+        data.showFooter is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidHeroConfig(data) {
+      return data.keys().hasAll([
+          'kicker', 'headline', 'subtitle', 'primaryButtonText',
+          'secondaryButtonText', 'heroImageUrl', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'kicker', 'headline', 'subtitle', 'primaryButtonText',
+          'secondaryButtonText', 'heroImageUrl', 'updatedAt'
+        ]) &&
+        isStr(data.kicker, 0, 80) &&
+        isStr(data.headline, 1, 160) &&
+        isStr(data.subtitle, 0, 400) &&
+        isStr(data.primaryButtonText, 1, 50) &&
+        isStr(data.secondaryButtonText, 1, 50) &&
+        isSafeUrl(data.heroImageUrl) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAboutConfig(data) {
+      return data.keys().hasAll([
+          'kicker', 'heading', 'body',
+          'servicesKicker', 'servicesHeading', 'servicesSubtitle',
+          'processKicker', 'processSummary',
+          'productsKicker', 'productsHeading', 'smartphoneImageUrl', 'laptopImageUrl',
+          'blogKicker', 'blogSubtitle', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'kicker', 'heading', 'body',
+          'servicesKicker', 'servicesHeading', 'servicesSubtitle',
+          'processKicker', 'processSummary',
+          'productsKicker', 'productsHeading', 'smartphoneImageUrl', 'laptopImageUrl',
+          'blogKicker', 'blogSubtitle', 'updatedAt'
+        ]) &&
+        isStr(data.kicker, 0, 60) &&
+        isStr(data.heading, 1, 120) &&
+        isStr(data.body, 0, 800) &&
+        isStr(data.servicesKicker, 0, 60) &&
+        isStr(data.servicesHeading, 0, 100) &&
+        isStr(data.servicesSubtitle, 0, 200) &&
+        isStr(data.processKicker, 0, 60) &&
+        isStr(data.processSummary, 0, 120) &&
+        isStr(data.productsKicker, 0, 60) &&
+        isStr(data.productsHeading, 0, 100) &&
+        isSafeUrl(data.smartphoneImageUrl) &&
+        isSafeUrl(data.laptopImageUrl) &&
+        isStr(data.blogKicker, 0, 60) &&
+        isStr(data.blogSubtitle, 0, 120) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidContactConfig(data) {
+      return data.keys().hasAll([
+          'kicker', 'heading', 'subtitle',
+          'phoneDisplay', 'whatsappUrl',
+          'instagramName', 'instagramHandle', 'instagramUrl',
+          'email', 'mailtoUrl', 'footerTagline', 'copyright', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'kicker', 'heading', 'subtitle',
+          'phoneDisplay', 'whatsappUrl',
+          'instagramName', 'instagramHandle', 'instagramUrl',
+          'email', 'mailtoUrl', 'footerTagline', 'copyright', 'updatedAt'
+        ]) &&
+        isStr(data.kicker, 0, 60) &&
+        isStr(data.heading, 1, 120) &&
+        isStr(data.subtitle, 0, 240) &&
+        isStr(data.phoneDisplay, 0, 30) &&
+        isSafeUrl(data.whatsappUrl) &&
+        isStr(data.instagramName, 0, 60) &&
+        isStr(data.instagramHandle, 0, 60) &&
+        isSafeUrl(data.instagramUrl) &&
+        isStr(data.email, 0, 120) &&
+        isSafeMailto(data.mailtoUrl) &&
+        isStr(data.footerTagline, 0, 200) &&
+        isStr(data.copyright, 0, 120) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidServiceDoc(data) {
+      return data.keys().hasAll(['number', 'title', 'description', 'deliverable', 'iconName', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['number', 'title', 'description', 'deliverable', 'iconName', 'order', 'updatedAt']) &&
+        isStr(data.number, 0, 8) &&
+        isStr(data.title, 1, 80) &&
+        isStr(data.description, 0, 240) &&
+        isStr(data.deliverable, 0, 200) &&
+        data.iconName in ['smartphone', 'globe', 'layers', 'shopping', 'code', 'palette', 'cpu', 'rocket', 'shield', 'zap', 'cloud', 'chart', 'megaphone', 'wrench', 'star'] &&
+        isValidOrder(data.order) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidProductDoc(data) {
+      return data.keys().hasAll(['label', 'deviceType', 'summary', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['label', 'deviceType', 'summary', 'order', 'updatedAt']) &&
+        isStr(data.label, 1, 80) &&
+        data.deviceType in ['mobile', 'laptop'] &&
+        isStr(data.summary, 0, 260) &&
+        isValidOrder(data.order) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidProcessDoc(data) {
+      return data.keys().hasAll(['step', 'title', 'description', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['step', 'title', 'description', 'order', 'updatedAt']) &&
+        isStr(data.step, 0, 8) &&
+        isStr(data.title, 1, 60) &&
+        isStr(data.description, 0, 200) &&
+        isValidOrder(data.order) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidArticleDoc(data) {
+      return data.keys().hasAll(['category', 'readTime', 'title', 'excerpt', 'contentBody', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['category', 'readTime', 'title', 'excerpt', 'contentBody', 'order', 'updatedAt']) &&
+        isStr(data.category, 0, 50) &&
+        isStr(data.readTime, 0, 30) &&
+        isStr(data.title, 1, 120) &&
+        isStr(data.excerpt, 0, 300) &&
+        isStr(data.contentBody, 0, 4000) &&
+        isValidOrder(data.order) &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['role', 'createdAt']) &&
+        data.keys().hasOnly(['role', 'createdAt']) &&
+        data.role == 'admin' &&
+        data.createdAt == request.time;
+    }
+
+    // --- Public Website Config Documents (Public Read, Admin-Only Write) ---
+    match /siteConfig/theme {
+      allow get: if true;
+      allow create: if isAdmin() && isValidThemeConfig(incoming());
+      allow update: if isAdmin() && isValidThemeConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'bgColor', 'surfaceColor', 'accentColor', 'textColor', 'mutedTextColor',
+          'borderRadius', 'brandName', 'brandIcon',
+          'showFloatingWhatsApp', 'showScrollProgress', 'showAmbientGlow',
+          'showHero', 'showServices', 'showProcess', 'showProducts',
+          'showAbout', 'showBlog', 'showContact', 'showFooter', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    match /siteConfig/hero {
+      allow get: if true;
+      allow create: if isAdmin() && isValidHeroConfig(incoming());
+      allow update: if isAdmin() && isValidHeroConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kicker', 'headline', 'subtitle', 'primaryButtonText',
+          'secondaryButtonText', 'heroImageUrl', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    match /siteConfig/about {
+      allow get: if true;
+      allow create: if isAdmin() && isValidAboutConfig(incoming());
+      allow update: if isAdmin() && isValidAboutConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kicker', 'heading', 'body',
+          'servicesKicker', 'servicesHeading', 'servicesSubtitle',
+          'processKicker', 'processSummary',
+          'productsKicker', 'productsHeading', 'smartphoneImageUrl', 'laptopImageUrl',
+          'blogKicker', 'blogSubtitle', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    match /siteConfig/contact {
+      allow get: if true;
+      allow create: if isAdmin() && isValidContactConfig(incoming());
+      allow update: if isAdmin() && isValidContactConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kicker', 'heading', 'subtitle',
+          'phoneDisplay', 'whatsappUrl',
+          'instagramName', 'instagramHandle', 'instagramUrl',
+          'email', 'mailtoUrl', 'footerTagline', 'copyright', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    // --- Public Editable CMS Collections (Public Read, Admin-Only Write) ---
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isAdmin() && isValidId(serviceId) && isValidServiceDoc(incoming());
+      allow update: if isAdmin() && isValidId(serviceId) && isValidServiceDoc(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'number', 'title', 'description', 'deliverable', 'iconName', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isAdmin() && isValidId(productId) && isValidProductDoc(incoming());
+      allow update: if isAdmin() && isValidId(productId) && isValidProductDoc(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'deviceType', 'summary', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /process/{processId} {
+      allow get: if isValidId(processId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isAdmin() && isValidId(processId) && isValidProcessDoc(incoming());
+      allow update: if isAdmin() && isValidId(processId) && isValidProcessDoc(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'step', 'title', 'description', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(processId);
+    }
+
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isAdmin() && isValidId(articleId) && isValidArticleDoc(incoming());
+      allow update: if isAdmin() && isValidId(articleId) && isValidArticleDoc(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'readTime', 'title', 'excerpt', 'contentBody', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    // --- Admin Registry (Strict Self/Admin Read, Admin-Only Write) ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}

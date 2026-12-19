@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "ThemeConfig": {
+      "title": "ThemeConfig",
+      "description": "Global website color theme, brand identity, icon selection, radius style, and section visibility toggles.",
+      "type": "object",
+      "properties": {
+        "bgColor": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "surfaceColor": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accentColor": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "textColor": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "mutedTextColor": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
+        "borderRadius": { "type": "string", "enum": ["sharp", "sleek", "soft", "rounded"] },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "brandIcon": { "type": "string", "enum": ["monogram", "cloud", "zap", "code", "smartphone", "globe", "layers", "cpu", "rocket", "shield", "gem"] },
+        "showFloatingWhatsApp": { "type": "boolean" },
+        "showScrollProgress": { "type": "boolean" },
+        "showAmbientGlow": { "type": "boolean" },
+        "showHero": { "type": "boolean" },
+        "showServices": { "type": "boolean" },
+        "showProcess": { "type": "boolean" },
+        "showProducts": { "type": "boolean" },
+        "showAbout": { "type": "boolean" },
+        "showBlog": { "type": "boolean" },
+        "showContact": { "type": "boolean" },
+        "showFooter": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "bgColor", "surfaceColor", "accentColor", "textColor", "mutedTextColor",
+        "borderRadius", "brandName", "brandIcon",
+        "showFloatingWhatsApp", "showScrollProgress", "showAmbientGlow",
+        "showHero", "showServices", "showProcess", "showProducts",
+        "showAbout", "showBlog", "showContact", "showFooter", "updatedAt"
+      ]
+    },
+    "HeroConfig": {
+      "title": "HeroConfig",
+      "description": "Hero section copy, button labels, and showcase image URL.",
+      "type": "object",
+      "properties": {
+        "kicker": { "type": "string", "maxLength": 80 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "primaryButtonText": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "secondaryButtonText": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kicker", "headline", "subtitle", "primaryButtonText", "secondaryButtonText", "heroImageUrl", "updatedAt"]
+    },
+    "AboutConfig": {
+      "title": "AboutConfig",
+      "description": "About section and shared section header labels.",
+      "type": "object",
+      "properties": {
+        "kicker": { "type": "string", "maxLength": 60 },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 800 },
+        "servicesKicker": { "type": "string", "maxLength": 60 },
+        "servicesHeading": { "type": "string", "maxLength": 100 },
+        "servicesSubtitle": { "type": "string", "maxLength": 200 },
+        "processKicker": { "type": "string", "maxLength": 60 },
+        "processSummary": { "type": "string", "maxLength": 120 },
+        "productsKicker": { "type": "string", "maxLength": 60 },
+        "productsHeading": { "type": "string", "maxLength": 100 },
+        "smartphoneImageUrl": { "type": "string", "maxLength": 500 },
+        "laptopImageUrl": { "type": "string", "maxLength": 500 },
+        "blogKicker": { "type": "string", "maxLength": 60 },
+        "blogSubtitle": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "kicker", "heading", "body",
+        "servicesKicker", "servicesHeading", "servicesSubtitle",
+        "processKicker", "processSummary",
+        "productsKicker", "productsHeading", "smartphoneImageUrl", "laptopImageUrl",
+        "blogKicker", "blogSubtitle", "updatedAt"
+      ]
+    },
+    "ContactConfig": {
+      "title": "ContactConfig",
+      "description": "Public business contact links and footer details.",
+      "type": "object",
+      "properties": {
+        "kicker": { "type": "string", "maxLength": 60 },
+        "heading": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "phoneDisplay": { "type": "string", "maxLength": 30 },
+        "whatsappUrl": { "type": "string", "maxLength": 300 },
+        "instagramName": { "type": "string", "maxLength": 60 },
+        "instagramHandle": { "type": "string", "maxLength": 60 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "email": { "type": "string", "maxLength": 120 },
+        "mailtoUrl": { "type": "string", "maxLength": 200 },
+        "footerTagline": { "type": "string", "maxLength": 200 },
+        "copyright": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "kicker", "heading", "subtitle",
+        "phoneDisplay", "whatsappUrl",
+        "instagramName", "instagramHandle", "instagramUrl",
+        "email", "mailtoUrl", "footerTagline", "copyright", "updatedAt"
+      ]
+    },
+    "ServiceDoc": {
+      "title": "ServiceDoc",
+      "description": "Individual service card displayed in the Services section.",
+      "type": "object",
+      "properties": {
+        "number": { "type": "string", "maxLength": 8 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "deliverable": { "type": "string", "maxLength": 200 },
+        "iconName": { "type": "string", "enum": ["smartphone", "globe", "layers", "shopping", "code", "palette", "cpu", "rocket", "shield", "zap", "cloud", "chart", "megaphone", "wrench", "star"] },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["number", "title", "description", "deliverable", "iconName", "order", "updatedAt"]
+    },
+    "ProductDoc": {
+      "title": "ProductDoc",
+      "description": "Individual showcase item in the Products / What We Build section.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "deviceType": { "type": "string", "enum": ["mobile", "laptop"] },
+        "summary": { "type": "string", "maxLength": 260 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "deviceType", "summary", "order", "updatedAt"]
+    },
+    "ProcessDoc": {
+      "title": "ProcessDoc",
+      "description": "Individual step in the Our Process section.",
+      "type": "object",
+      "properties": {
+        "step": { "type": "string", "maxLength": 8 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 200 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["step", "title", "description", "order", "updatedAt"]
+    },
+    "ArticleDoc": {
+      "title": "ArticleDoc",
+      "description": "Individual educational article card and modal body.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 50 },
+        "readTime": { "type": "string", "maxLength": 30 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "excerpt": { "type": "string", "maxLength": 300 },
+        "contentBody": { "type": "string", "maxLength": 4000 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "readTime", "title", "excerpt", "contentBody", "order", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin role registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/theme": {
+      "schema": { "$ref": "#/entities/ThemeConfig" },
+      "description": "Global site color palette, brand icon, radius, and visibility toggles."
+    },
+    "/siteConfig/hero": {
+      "schema": { "$ref": "#/entities/HeroConfig" },
+      "description": "Hero headline, subheadline, buttons, and image URL."
+    },
+    "/siteConfig/about": {
+      "schema": { "$ref": "#/entities/AboutConfig" },
+      "description": "About section copy and headings across sections."
+    },
+    "/siteConfig/contact": {
+      "schema": { "$ref": "#/entities/ContactConfig" },
+      "description": "Contact links, WhatsApp number, Instagram, email, and footer copy."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceDoc" },
+      "description": "Editable list of service cards."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductDoc" },
+      "description": "Editable list of What We Build product items."
+    },
+    "/process/{processId}": {
+      "schema": { "$ref": "#/entities/ProcessDoc" },
+      "description": "Editable list of process steps."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/ArticleDoc" },
+      "description": "Editable list of educational blog articles."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator registry."
+    }
+  }
+}
